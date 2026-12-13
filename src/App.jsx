@@ -50,6 +50,7 @@ function Header() {
     <nav className={open ? 'nav nav-open' : 'nav'}>
       {links.map(([label,href])=><a key={href} href={href} onClick={()=>setOpen(false)}>{label}</a>)}
       <a className="nav-cta" href="#quiz" onClick={()=>setOpen(false)}>Test your survival <ArrowRight size={15}/></a>
+      <a className="nav-github" href="https://github.com/karanainule/welcome-to-hinjewadi" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)"><Github size={16} aria-hidden="true"/>GitHub</a>
     </nav>
     <button className="menu-btn" onClick={()=>setOpen(!open)} aria-label="Toggle menu">{open?<X/>:<Menu/>}</button>
   </header>;
