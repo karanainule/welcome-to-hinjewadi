@@ -47,12 +47,12 @@ function Header() {
   const links = [['The rules','#rules'],['Survival test','#quiz'],['Community poll','#poll'],['Survival kit','#kit']];
   return <header className="header">
     <a className="brand" href="#top"><span className="brand-mark">H.</span><span>HINJEWADI<span className="brand-dot">®</span><small>UNOFFICIAL SURVIVAL GUIDE</small></span></a>
-    <nav className={open ? 'nav nav-open' : 'nav'}>
+    <nav id="primary-nav" aria-label="Main" className={open ? 'nav nav-open' : 'nav'}>
       {links.map(([label,href])=><a key={href} href={href} onClick={()=>setOpen(false)}>{label}</a>)}
       <a className="nav-cta" href="#quiz" onClick={()=>setOpen(false)}>Test your survival <ArrowRight size={15}/></a>
       <a className="nav-github" href="https://github.com/karanainule/welcome-to-hinjewadi" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)"><Github size={16} aria-hidden="true"/>GitHub</a>
     </nav>
-    <button className="menu-btn" onClick={()=>setOpen(!open)} aria-label="Toggle menu">{open?<X/>:<Menu/>}</button>
+    <button className="menu-btn" onClick={()=>setOpen(!open)} aria-label="Toggle menu" aria-expanded={open} aria-controls="primary-nav">{open?<X/>:<Menu/>}</button>
   </header>;
 }
 
@@ -72,7 +72,7 @@ function Hero({onEnter}) {
       </div>
       <div className="hero-meta"><span><MapPin size={14}/> HINJEWADI, PUNE</span><span>EST. WHENEVER THE TRAFFIC STARTED</span></div>
     </div>
-    <div className="hero-art" aria-label="Illustration of Hinjewadi city">
+    <div className="hero-art" role="img" aria-label="Hinjewadi skyline with an orange sun and traffic">
       <div className="sun-orbit"><div className="sun"/></div>
       <div className="cloud cloud-one">☁</div><div className="cloud cloud-two">☁</div>
       <div className="building b1"><i/><i/><i/><i/><i/><i/></div>
@@ -117,9 +117,9 @@ function Quiz() {
         <div className="quiz-panel-top"><span>QUESTION {String(step+1).padStart(2,'0')} <i>/ 05</i></span><span>{Math.round(step/questions.length*100)}% COMPLETE</span></div>
         <div className="progress"><span style={{width:`${(step/questions.length)*100}%`}}/></div>
         <h3>{questions[step].q}</h3>
-        <div className="answer-list">{questions[step].a.map((a,i)=><button key={a} className={`answer ${answers[step]===i?'selected':''}`} onClick={()=>choose(i)}><span className="answer-letter">{String.fromCharCode(65+i)}</span>{a}<span className="answer-check">{answers[step]===i?<Check size={17}/>:<ArrowRight size={16}/>}</span></button>)}</div>
+        <div className="answer-list">{questions[step].a.map((a,i)=><button key={a} className={`answer ${answers[step]===i?'selected':''}`} aria-pressed={answers[step]===i} onClick={()=>choose(i)}><span className="answer-letter">{String.fromCharCode(65+i)}</span>{a}<span className="answer-check">{answers[step]===i?<Check size={17}/>:<ArrowRight size={16}/>}</span></button>)}</div>
         <div className="quiz-footer"><span>{answers.length} / 5 ANSWERED</span><button className="btn btn-primary" disabled={answers[step]===undefined} onClick={next}>{step===4?'See my result':'Next question'} <ArrowRight size={16}/></button></div>
-      </> : <div className="quiz-result">
+      </> : <div className="quiz-result" role="status">
         <div className="result-icon">{score>=4?'🏆':score>=2?'🧭':'🫠'}</div>
         <span className="result-kicker">YOUR OFFICIAL-ISH RESULT</span>
         <div className="result-score">{score*20}<small>/100</small></div>
@@ -179,11 +179,11 @@ function Footer() {
 }
 
 function DisclaimerModal({close}) {
-  return <div className="modal-backdrop" role="dialog" aria-modal="true"><div className="disclaimer-modal"><div className="modal-icon"><AlertTriangle size={26}/></div><span className="modal-kicker">BEFORE YOU PROCEED</span><h2>ARE YOU<br/><span>ABSOLUTELY SURE?</span></h2><p>You are about to enter Hinjewadi. Your previous lifestyle may not survive this experience.</p><div className="modal-note">This is a satirical, unofficial website. Experiences vary by area and time. Please verify practical details locally.</div><button className="btn btn-primary" onClick={close}>I ACCEPT THE RISK <ArrowRight size={16}/></button><button className="modal-close" onClick={close}>I NEED A MOMENT</button></div></div>;
+  return <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title" aria-describedby="disclaimer-note"><div className="disclaimer-modal"><div className="modal-icon"><AlertTriangle size={26}/></div><span className="modal-kicker">BEFORE YOU PROCEED</span><h2 id="disclaimer-title">ARE YOU<br/><span>ABSOLUTELY SURE?</span></h2><p>You are about to enter Hinjewadi. Your previous lifestyle may not survive this experience.</p><div id="disclaimer-note" className="modal-note">This is a satirical, unofficial website. Experiences vary by area and time. Please verify practical details locally.</div><button className="btn btn-primary" autoFocus onClick={close}>I ACCEPT THE RISK <ArrowRight size={16}/></button><button className="modal-close" onClick={close}>I NEED A MOMENT</button></div></div>;
 }
 
 export default function App() {
   const [showDisclaimer,setShowDisclaimer] = useState(()=>!sessionStorage.getItem('hinjewadi-entered'));
   const closeDisclaimer=()=>{sessionStorage.setItem('hinjewadi-entered','yes');setShowDisclaimer(false);};
-  return <><Header/><main><Hero/><section className="intro-strip"><span>ATTENTION, FUTURE HINJEWADI RESIDENTS</span><p>Before you relocate for that dream job, there are a few things HR forgot to mention.</p><span className="intro-stamp">READ BEFORE RELOCATING ↗</span></section><section className="rules-section section-wrap" id="rules"><div className="section-heading"><div><SectionLabel>THE OFFICIAL-ISH RULEBOOK</SectionLabel><h2>8 rules of<br/><span>Hinjewadi survival.</span></h2></div><p>Consider this your unofficial onboarding document. HR will not be covering these topics.</p></div><div className="rules-grid">{rules.map((r,i)=><RuleCard key={r.no} rule={r} index={i}/>)}</div></section><Quiz/><Poll/><Kit/><Stories/><section className="final-cta"><div className="final-glow"/><SectionLabel>YOU HAVE BEEN WARNED</SectionLabel><h2>WELCOME TO<br/><span>THE EXPERIENCE.</span></h2><p>Career growth? Absolutely. Character development? Guaranteed-ish.</p><a className="btn btn-light" href="#top">START OVER <RotateCcw size={16}/></a><div className="final-coordinates">18.59° N &nbsp; 73.74° E &nbsp; / &nbsp; HINJEWADI, PUNE</div></section></main><Footer/>{showDisclaimer&&<DisclaimerModal close={closeDisclaimer}/>}<Analytics /></>;
+  return <><Header/><main><Hero/><section className="intro-strip"><span>ATTENTION, FUTURE HINJEWADI RESIDENTS</span><p>Before you relocate for that dream job, there are a few things HR forgot to mention.</p><span className="intro-stamp">READ BEFORE RELOCATING ↗</span></section><section className="rules-section section-wrap" id="rules"><div className="section-heading"><div><SectionLabel>THE OFFICIAL-ISH RULEBOOK</SectionLabel><h2>{rules.length} rules of<br/><span>Hinjewadi survival.</span></h2></div><p>Consider this your unofficial onboarding document. HR will not be covering these topics.</p></div><div className="rules-grid">{rules.map((r,i)=><RuleCard key={r.no} rule={r} index={i}/>)}</div></section><Quiz/><Poll/><Kit/><Stories/><section className="final-cta"><div className="final-glow"/><SectionLabel>YOU HAVE BEEN WARNED</SectionLabel><h2>WELCOME TO<br/><span>THE EXPERIENCE.</span></h2><p>Career growth? Absolutely. Character development? Guaranteed-ish.</p><a className="btn btn-light" href="#top">START OVER <RotateCcw size={16}/></a><div className="final-coordinates">18.59° N &nbsp; 73.74° E &nbsp; / &nbsp; HINJEWADI, PUNE</div></section></main><Footer/>{showDisclaimer&&<DisclaimerModal close={closeDisclaimer}/>}<Analytics /></>;
 }

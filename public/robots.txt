@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://welcome-to-hinjewadi.vercel.app/sitemap.xml
