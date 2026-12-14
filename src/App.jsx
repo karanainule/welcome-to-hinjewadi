@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import { useCommunityPoll } from './lib/useCommunityPoll';
+import React, { useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import {
   ArrowDown, ArrowRight, AlertTriangle, WifiOff, Droplets, Construction,
@@ -132,26 +133,49 @@ function Quiz() {
 }
 
 function Poll() {
-  const [votes,setVotes] = useState(()=>readStore('hinjewadi-votes',{}));
-  const [myVote,setMyVote] = useState(()=>localStorage.getItem('hinjewadi-my-vote')||'');
-  const total = Object.values(votes).reduce((a,b)=>a+b,0);
-  const vote = (id) => {
-    if(myVote) return;
-    const next={...votes,[id]:(votes[id]||0)+1};
-    setVotes(next); setMyVote(id);
-    localStorage.setItem('hinjewadi-votes',JSON.stringify(next));
-    localStorage.setItem('hinjewadi-my-vote',id);
-  };
-  const reset = () => {
-    const next={...votes}; if(myVote) next[myVote]=Math.max(0,(next[myVote]||1)-1);
-    setVotes(next);setMyVote('');localStorage.setItem('hinjewadi-votes',JSON.stringify(next));localStorage.removeItem('hinjewadi-my-vote');
-  };
-  const ranked=[...pollOptions].sort((a,b)=>(votes[b.id]||0)-(votes[a.id]||0));
+  const { results, connected, busy, error, myVote, changeVote, retry, configured } = useCommunityPoll(pollOptions);
+  const votes = Object.fromEntries((results || []).map(row => [row.id, row.vote_count]));
+  const total = Object.values(votes).reduce((a, b) => a + b, 0);
+  const ranked = results && [...pollOptions].sort((a, b) => votes[b.id] - votes[a.id]);
+  const unavailable = !configured || results === false;
+
   return <section className="poll-section section-wrap" id="poll">
-    <div className="poll-heading"><div><SectionLabel>THE PEOPLE HAVE SPOKEN*</SectionLabel><h2>What’s your<br/><span>biggest boss fight?</span></h2><p>*Well, they will after you vote. This is a local demo poll saved on your device.</p></div><div className="poll-total"><b>{total}</b><span>LOCAL VOTES</span></div></div>
-    <div className="poll-layout"><div className="poll-options">{pollOptions.map((o,i)=><button key={o.id} onClick={()=>vote(o.id)} disabled={!!myVote} className={`poll-option ${myVote===o.id?'voted':''}`}><span className="poll-emoji">{o.icon}</span><span>{o.label}</span><span className="poll-vote">{myVote===o.id?<Check size={17}/>:<ArrowRight size={17}/>}</span></button>)}
-      {myVote&&<div className="vote-thanks"><Check size={16}/> Vote recorded on this device. <button onClick={reset}>Undo vote</button></div>}
-    </div><div className="poll-results"><div className="results-head"><b>COMMUNITY MOOD</b><span>LIVE ON THIS DEVICE</span></div>{ranked.map((o,i)=>{const n=votes[o.id]||0;const pct=total?Math.round(n/total*100):0;return <div className="result-row" key={o.id}><div><span>{o.icon} {o.label}</span><b>{pct}%</b></div><div className="result-track"><span style={{width:`${pct}%`}}/></div></div>})}</div></div>
+    <div className="poll-heading">
+      <div><SectionLabel>THE PEOPLE HAVE SPOKEN</SectionLabel><h2>What’s your<br/><span>biggest boss fight?</span></h2>
+        <p>Pick one. You can undo your vote in this browser.</p>
+      </div>
+      <div className="poll-total" aria-live="polite"><b>{results ? total : '—'}</b><span>COMMUNITY {total === 1 ? 'VOTE' : 'VOTES'}</span></div>
+    </div>
+    {unavailable && <div className="poll-message" role="alert">Community poll unavailable. {configured &&
+      <button className="btn btn-ghost" onClick={retry}>Retry</button>}</div>}
+    <div className="poll-layout">
+      <div className="poll-options" aria-busy={busy}>
+        {pollOptions.map(o => <button key={o.id} onClick={() => changeVote(o.id)}
+          disabled={!results || busy || !!myVote} aria-pressed={myVote === o.id}
+          className={myVote === o.id ? 'poll-option voted' : 'poll-option'}>
+          <span className="poll-emoji" aria-hidden="true">{o.icon}</span><span>{o.label}</span>
+          <span className="poll-vote" aria-hidden="true">{myVote === o.id ? <Check size={17}/> : <ArrowRight size={17}/>}</span>
+        </button>)}
+        <div role="status" className="vote-thanks">
+          {busy ? 'Saving…' : myVote && <><Check size={16}/> Vote recorded. <button onClick={() => changeVote()}>Undo vote</button></>}
+        </div>
+        {error && <div className="poll-message" role="alert">{error}</div>}
+      </div>
+      <div className="poll-results">
+        <div className="results-head"><b>COMMUNITY MOOD</b>
+          <span role="status">{results ? connected ? <><i className="live-dot"/> Live Community Results</> : 'Connecting to live updates…' : !unavailable && 'Loading results…'}</span>
+        </div>
+        {results && total === 0 && <p>No votes yet. Be the first!</p>}
+        {ranked && ranked.map(o => {
+          const count = votes[o.id];
+          const pct = total ? Math.round(count / total * 100) : 0;
+          return <div className="result-row" key={o.id}>
+            <div><span>{o.icon} {o.label}</span><b>{count} · {pct}%</b></div>
+            <div className="result-track"><span style={{width: pct + '%'}}/></div>
+          </div>;
+        })}
+      </div>
+    </div>
   </section>;
 }
 
