@@ -7,3 +7,18 @@
 .nav .nav-github{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;border:1px solid #34363e;border-radius:6px;background:#25272d;color:#fff;white-space:nowrap;transition:.2s}.nav .nav-github:hover{border-color:var(--orange);color:#fff}.nav .nav-github svg{color:var(--orange);flex-shrink:0}
 @media(max-width:1080px){.header .menu-btn{display:block}.header .nav{display:none;position:absolute;top:78px;left:0;right:0;background:#17191e;padding:22px 6%;border-bottom:1px solid #34363e;flex-direction:column;align-items:stretch;gap:20px}.header .nav.nav-open{display:flex}.header .nav .nav-cta,.header .nav .nav-github{justify-content:center}}
 @media(max-width:720px){.header .nav{top:68px}}
+
+/* Community poll */
+.poll-heading p,.poll-results p,.poll-message{color:#b9bbc2;font-size:13px}
+.poll-message{margin-top:16px}
+.poll-message button{margin-left:8px}
+.poll-option:disabled:not(.voted){opacity:.7}
+.poll-layout>*{min-width:0}
+.poll-section .vote-thanks,.vote-thanks button{font-size:12px;flex-wrap:wrap}
+.vote-thanks button{min-height:44px}
+.results-head{flex-wrap:wrap;gap:12px}
+.results-head span{color:#b9bbc2;font-size:10px}
+.result-row>div:first-child{gap:10px;flex-wrap:wrap}
+.result-row b{white-space:nowrap}
+.poll-total b{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:720px){.poll-total span{letter-spacing:0}.poll-heading h2{font-size:clamp(36px,10vw,46px)}}

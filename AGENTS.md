@@ -29,13 +29,15 @@ presenting jokes as official civic or medical guidance.
 
 This is a client-rendered, single-page React 18 app using JavaScript, JSX,
 ES modules, npm and Vite 6. Navigation uses hash links. There is no application
-server, database, router or shared state library.
+server in this repo, router or shared state library. Supabase hosts the poll database.
 
 | Path | Responsibility |
 | --- | --- |
 | `index.html` | Root element, module entry, Google Fonts, canonical URL, theme and social metadata |
 | `src/main.jsx` | Imports global CSS and mounts `App` with React DOM's `createRoot` and `StrictMode` |
 | `src/App.jsx` | Page composition, content arrays, function components, interaction logic, browser storage and Vercel Analytics |
+| `src/lib/supabase.js`, `src/lib/useCommunityPoll.js` | Shared Supabase JS client, anonymous sessions, poll RPCs and Realtime lifecycle |
+| `supabase/migrations/` | Versioned PostgreSQL schema, RLS, grants, triggers, functions and publication |
 | `src/styles.css` | Global styles, custom properties, CSS skyline, animations and responsive overrides |
 | `public/` | Root assets including `favicon.svg`, 1200 × 630 `og-image.png`, `robots.txt` and `sitemap.xml` |
 | `package.json`, `package-lock.json` | Scripts, dependencies and locked npm versions |
@@ -62,19 +64,40 @@ sitemap from `robots.txt` and preserve both social image descriptions.
   progress and a score out of 100, and supports retakes. Question counts,
   the final button label, score multiplier and result thresholds assume five
   questions. Review them together if changing the question set.
-- `Poll` ranks six options by local votes and supports undo. Results are
-  specific to this browser and origin. Never describe them as a shared tally.
+- `Poll` ranks six shared options and supports undo. Keep IDs and labels in
+  sync with the migration. Never import or fall back to old device votes.
 - `Kit` tracks nine items, completion progress and reset. `Stories` displays
   three fictional accounts. The closing section and footer link back to the top.
 
-Preserve these `localStorage` formats. Plan a migration before changing poll
-IDs or checklist wording because those values identify saved choices.
+Preserve checklist wording and storage. Leave legacy poll keys untouched.
 
 | Key | Value |
 | --- | --- |
-| `hinjewadi-votes` | JSON object mapping poll option IDs to counts |
-| `hinjewadi-my-vote` | Plain text option ID, removed on undo |
+| `hinjewadi-votes`, `hinjewadi-my-vote` | Retired device counts and selection, ignored |
 | `hinjewadi-kit` | JSON array of checked item labels, removed on reset |
+
+## Supabase poll
+
+Follow the README dashboard and verification steps. In a fresh Supabase test
+project enable anonymous sign-ins under Authentication, run
+`supabase/migrations/20261214000000_community_poll.sql` once in SQL Editor and
+verify only `poll_options` of the two tables is in `supabase_realtime`.
+Never run production migrations without explicit approval. Use new migrations
+for changes to an applied schema.
+
+Copy `.env.example` to ignored `.env.local`. Set `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_PUBLISHABLE_KEY` with the public project URL and publishable
+key only. Configure the same names per Vercel environment before an approved
+build. Isolate Preview from Production. Never expose privileged credentials.
+
+Use the SDK for persistent sessions and sign in anonymously only on first vote.
+Read `poll_results` for counts and the caller's selection. Reconcile after
+Realtime joins and changes. Clean up subscriptions. Keep RLS and grants locked
+down, vote rows private and counts trigger-managed. Only anonymous authenticated
+callers may cast or undo via validated RPCs using auth.uid(). Keep definer search
+paths empty. One vote per account cannot enforce one per human. Before launch,
+integrate CAPTCHA tokens and enable Auth bot protection, configure signup limits,
+throttle writes server-side and monitor abuse. See README for outstanding work.
 
 ## Design and coding conventions
 
@@ -119,7 +142,8 @@ production preview in a fresh browser session.
    selection, menu closing and back-to-top navigation.
 3. Complete the quiz, verify scoring and retake it. With the current data,
    selecting the second answer each time should yield 100/100.
-4. Vote once, check that repeat voting is blocked, reload and undo. Toggle kit
+4. Run the README two-session and permission checks on a configured test
+   project. Without configuration verify the unavailable state. Toggle kit
    items, reload, complete the list and reset. Check for console errors.
 
 For SEO changes, verify the built metadata and all four root assets in
